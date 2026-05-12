@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KPI · Work & Progress</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="data.js"></script>
+<style>
+:root {
+  --bg:      #f8f6fc;
+  --surf:    #ffffff;
+  --surf2:   #f3f0f9;
+  --bdr:     #ece7f6;
+  --bdr2:    #ddd6f0;
+
+  --p1: #8b5cf6;
+  --p2: #a78bfa;
+  --p3: #c4b5fd;
+  --p4: #ede9fe;
+  --p5: #f5f3ff;
+
+  --r1: #f43f5e;
+  --r2: #fb7185;
+  --r3: #fda4af;
+  --r4: #ffe4e6;
+  --r5: #fff1f2;
+
+  --t1: #3b2d58;
+  --t2: #6a5f80;
+  --t3: #9d93b3;
+  --t4: #c0bad4;
+
+  --sh:  0 1px 3px rgba(80,40,140,.05), 0 1px 2px rgba(80,40,140,.04);
+  --sh2: 0 4px 20px rgba(80,40,140,.08), 0 1px 6px rgba(80,40,140,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body {
+  background: var(--bg);
+  color: var(--t2);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* bg blobs */
+.blob { position:fixed; border-radius:50%; filter:blur(80px); opacity:.35; pointer-events:none; z-index:0; }
+.blob-a { width:500px; height:380px; top:-100px; right:-80px; background:var(--p4); }
+.blob-b { width:380px; height:300px; bottom:-80px; left:-60px; background:var(--r4); }
+
+/* ════════════════════════════════════
+   LAYOUT — narrow sidebar + content
+════════════════════════════════════ */
+.app {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.side {
+  background: var(--surf);
+  border-right: 1px solid var(--bdr);
+  padding: 24px 16px 28px;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+.brand { margin-bottom: 22px; }
+.brand-tag { font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t4); margin-bottom: 4px; }
+.brand-name { font-family: 'Lora', serif; font-size: 1rem; font-weight: 600; color: var(--t1); line-height: 1.25; }
+.brand-name em { font-style: italic; color: var(--p1); }
+
+.sdiv { height: 1px; background: var(--bdr); margin: 12px 0; }
+
+/* stat row inside sidebar */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat-cell {
+  background: var(--surf2);
+  border-radius: 10px;
+  padding: 8px 10px;
+  transition: background .15s;
+}
+.stat-cell:hover { background: var(--p4); }
+.stat-cell-n { font-family: 'Lora', serif; font-size: 1.3rem; line-height: 1; font-weight: 600; color: var(--t1); }
+.stat-cell:nth-child(1) .stat-cell-n { color: var(--p1); }
+.stat-cell:nth-child(2) .stat-cell-n { color: #16a34a; }
+.stat-cell:nth-child(3) .stat-cell-n { color: var(--p2); }
+.stat-cell:nth-child(4) .stat-cell-n { color: var(--r2); }
+.stat-cell-l { font-size: 9.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--t4); margin-top: 2px; }
+
+/* nav */
+.nav-hd { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--t4); margin: 16px 0 7px 2px; }
+.nav-link {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 8px;
+  cursor: pointer; text-decoration: none;
+  transition: background .15s; margin-bottom: 1px;
+}
+.nav-link:hover { background: var(--p5); }
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.nav-dot.p { background: var(--p3); }
+.nav-dot.r { background: var(--r3); }
+.nav-text { font-size: 11.5px; font-weight: 500; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.nav-chip {
+  font-size: 8.5px; font-weight: 700; letter-spacing: .05em;
+  padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
+}
+.nc-a { background: var(--p4); color: var(--p1); }
+.nc-c { background: #dcfce7; color: #15803d; }
+.nc-p { background: var(--r4); color: var(--r1); }
+
+/* edit btn */
+.side-foot { margin-top: auto; padding-top: 16px; }
+.edit-btn {
+  width: 100%; padding: 8px 12px;
+  border-radius: 9px; border: 1px solid var(--bdr2);
+  background: var(--surf2); color: var(--t2);
+  font-family: inherit; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 7px;
+  transition: all .2s;
+}
+.edit-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+.edit-btn:hover { background: var(--p4); border-color: var(--p3); color: var(--p1); }
+.edit-btn.on    { background: var(--p1); border-color: var(--p1); color: #fff; }
+.edit-hint { font-size: 9.5px; color: var(--t4); margin-top: 6px; line-height: 1.5; display: none; }
+.edit-hint.show { display: block; }
+
+/* ── MAIN ── */
+.main { padding: 28px 32px 72px; overflow-y: auto; }
+
+/* topbar */
+.topbar {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 22px;
+  animation: up .5s ease both;
+}
+.tb-eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--t4); margin-bottom: 3px; }
+.tb-title { font-family: 'Lora', serif; font-size: 1.25rem; font-weight: 600; color: var(--t1); line-height: 1.2; }
+.tb-title em { font-style: italic; color: var(--p1); }
+.tb-date { font-size: 10px; color: var(--t4); }
+
+/* section header */
+.sec-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sec-hd-lbl { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--t4); }
+.sec-hd-line { flex: 1; height: 1px; background: var(--bdr); }
+.sec-hd-ct { font-size: 9.5px; font-weight: 700; background: var(--p4); color: var(--p1); padding: 2px 9px; border-radius: 99px; }
+
+/* ════════════════════════════════════
+   CARDS — compact pill header, rich body
+════════════════════════════════════ */
+.cards { display: flex; flex-direction: column; gap: 8px; }
+
+.pcard {
+  background: var(--surf);
+  border: 1px solid var(--bdr);
+  border-radius: 14px;
+  box-shadow: var(--sh);
+  overflow: hidden;
+  transition: box-shadow .25s, border-color .2s, transform .2s;
+  animation: up .4s ease both;
+}
+.pcard:hover { box-shadow: var(--sh2); border-color: var(--bdr2); }
+.pcard.cp { border-left: 3px solid var(--p3); }
+.pcard.cr { border-left: 3px solid var(--r3); }
+
+/* ── card top ── compact pill strip ── */
+.ct {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer; user-select: none;
+}
+
+.ct-icon {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+.cp .ct-icon { background: var(--p5); }
+.cr .ct-icon { background: var(--r5); }
+
+.ct-info { flex: 1; min-width: 0; }
+.ct-title { font-size: 13px; font-weight: 600; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.ct-sub   { font-size: 10.5px; color: var(--t4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* progress section inside top strip */
+.ct-pbar {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 130px; flex-shrink: 0;
+}
+.ct-track {
+  flex: 1; height: 6px; border-radius: 99px;
+  background: var(--surf2); overflow: hidden; position: relative;
+}
+.ct-fill {
+  height: 100%; border-radius: 99px; width: 0;
+  transition: width 1s cubic-bezier(.4,0,.2,1) .15s;
+  position: relative;
+}
+.cp .ct-fill { background: linear-gradient(90deg, var(--p3), var(--p1)); }
+.cr .ct-fill { background: linear-gradient(90deg, var(--r3), var(--r1)); }
+/* shimmer on fill */
+.ct-fill::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.4) 50%, transparent 100%);
+  animation: shimmer 2.5s ease infinite;
+  border-radius: 99px;
+}
+.ct-pct { font-size: 10.5px; font-weight: 600; color: var(--t3); white-space: nowrap; flex-shrink: 0; min-width: 28px; text-align: right; }
+
+/* slider replaces track in edit mode */
+.ct-slider {
+  display: none; -webkit-appearance: none;
+  flex: 1; height: 6px; border-radius: 99px;
+  background: var(--surf2); outline: none; cursor: pointer;
+}
+.ct-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--p1); border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(139,92,246,.45); cursor: grab;
+}
+
+.badge {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 99px; white-space: nowrap; flex-shrink: 0;
+}
+.ba { background: var(--p4); color: var(--p1); }
+.bc { background: #dcfce7; color: #15803d; }
+.bp { background: var(--r4); color: var(--r1); }
+
+.ct-sel {
+  display: none; border: 1px solid var(--p3); border-radius: 99px;
+  padding: 3px 9px; font-size: 9.5px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  background: var(--p4); color: var(--p1);
+  font-family: inherit; cursor: pointer; outline: none; flex-shrink: 0;
+}
+
+.chev {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  border: 1px solid var(--bdr); background: var(--surf2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--t4);
+  transition: all .25s;
+}
+.chev.open { transform: rotate(180deg); background: var(--p1); color: #fff; border-color: var(--p1); }
+
+/* ── card body — rich content ── */
+.cb {
+  max-height: 0; overflow: hidden;
+  transition: max-height .42s cubic-bezier(.4,0,.2,1);
+  border-top: 0px solid var(--bdr);
+}
+.cb.open {
+  max-height: 2600px;
+  border-top: 1px solid var(--bdr);
+}
+
+.cb-inner {
+  padding: 18px 18px 22px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.5fr;
+  gap: 20px 24px;
+}
+@media(max-width:900px) { .cb-inner { grid-template-columns: 1fr 1fr; } }
+@media(max-width:580px) { .cb-inner { grid-template-columns: 1fr; } }
+
+.blk-lbl {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--t4); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.blk-lbl::after { content:''; flex:1; height:1px; background:var(--bdr); }
+
+/* overview */
+.ov { font-size: 12.5px; color: var(--t2); line-height: 1.75; }
+
+/* highlights */
+.hls { display: flex; flex-direction: column; gap: 7px; }
+.hl  { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--t2); }
+.hl-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.cp .hl-dot { background: var(--p3); }
+.cr .hl-dot { background: var(--r3); }
+
+/* timeline */
+.tl { padding-left: 14px; border-left: 1.5px solid var(--bdr); display: flex; flex-direction: column; gap: 14px; }
+.tl-item { position: relative; }
+.tl-dot {
+  position: absolute; left: -20px; top: 4px;
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--bg);
+}
+.tl-item.done    .tl-dot { background: var(--p3); }
+.tl-item.current .tl-dot { background: var(--r2); box-shadow: 0 0 0 3px var(--r4); animation: pulseD 2s ease infinite; }
+.tl-item.pending .tl-dot { background: var(--bdr2); }
+
+.tl-period { font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--t4); margin-bottom: 1px; }
+.tl-title  { font-size: 12.5px; font-weight: 600; color: var(--t1); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tl-now    { font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--r1); color: #fff; padding: 1px 6px; border-radius: 99px; }
+.tl-desc   { font-size: 11.5px; color: var(--t3); line-height: 1.6; margin-top: 2px; }
+
+/* stopped badge */
+.tl-stop-btn {
+  font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 99px;
+  background: #fef3c7; color: #b45309; border: 1px solid #fde68a;
+  cursor: pointer; font-family: inherit;
+  transition: all .18s; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.tl-stop-btn::before { content: '⬡'; font-size: 7px; }
+.tl-stop-btn:hover   { background: #fde68a; color: #92400e; }
+.tl-stop-btn.active  { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+
+/* stopped entry highlight state */
+.tl-item.stopped-hl {
+  position: relative;
+}
+.tl-item.stopped-hl::before {
+  content: '';
+  position: absolute;
+  inset: -6px -10px -6px -18px;
+  background: linear-gradient(135deg, #fffbeb, #fef9ee);
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  z-index: 0;
+  animation: hlIn .25s ease both;
+}
+.tl-item.stopped-hl > * { position: relative; z-index: 1; }
+.tl-item.stopped-hl .tl-dot { border-color: #fef3c7; background: #f59e0b !important; box-shadow: 0 0 0 3px #fde68a; }
+.tl-item.stopped-hl .tl-period { color: #b45309; }
+.tl-item.stopped-hl .tl-title  { color: #92400e; }
+.tl-item.stopped-hl .tl-desc   { color: #b45309; }
+
+/* stopped reason tooltip row */
+.tl-stop-reason {
+  font-size: 10.5px; color: #b45309; font-weight: 500;
+  background: #fef3c7; border: 1px solid #fde68a;
+  border-radius: 7px; padding: 5px 9px;
+  margin-top: 6px; line-height: 1.5;
+  display: none;
+  animation: hlIn .2s ease both;
+}
+.tl-item.stopped-hl .tl-stop-reason { display: block; }
+
+@keyframes hlIn {
+  from { opacity: 0; transform: scale(.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── edit mode ── */
+body.edit .ct-slider   { display: block; }
+body.edit .ct-sel      { display: block; }
+body.edit .badge       { display: none; }
+body.edit .ct-track    { display: none; }
+body.edit .pcard       { border-color: var(--p3); }
+
+body.edit [contenteditable="true"] {
+  outline: none; border-bottom: 1px dashed var(--p3);
+  cursor: text; border-radius: 2px; transition: background .12s;
+}
+body.edit [contenteditable="true"]:focus { background: var(--p5); }
+body.edit [contenteditable="true"]:hover { background: var(--p5); }
+
+.tl-del, .hl-del, .tl-add, .hl-add {
+  display: none; border: none; cursor: pointer; font-family: inherit;
+  border-radius: 5px; font-size: 10px; font-weight: 600;
+  padding: 2px 7px; transition: all .12s; align-items: center; gap: 3px;
+}
+body.edit .tl-del, body.edit .hl-del { display: inline-flex; background: #fee2e2; color: #dc2626; margin-left: 6px; }
+body.edit .tl-add, body.edit .hl-add { display: inline-flex; background: var(--p4); color: var(--p1); margin-top: 8px; }
+.tl-del:hover, .hl-del:hover { background: #fca5a5; }
+.tl-add:hover, .hl-add:hover { background: var(--p3); color: #fff; }
+
+/* ── add / delete project ── */
+.add-proj-btn {
+  display: none; width: 100%; margin-top: 6px;
+  padding: 7px 12px; border-radius: 9px;
+  border: 1px dashed var(--p3); background: transparent;
+  color: var(--p1); font-family: inherit; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all .18s;
+  align-items: center; justify-content: center; gap: 6px;
+}
+body.edit .add-proj-btn { display: flex; }
+.add-proj-btn:hover { background: var(--p4); border-style: solid; }
+
+.del-proj-btn {
+  display: none; border: none; cursor: pointer; font-family: inherit;
+  font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 99px;
+  background: #fee2e2; color: #dc2626;
+  align-items: center; gap: 4px; flex-shrink: 0;
+  transition: all .15s;
+}
+body.edit .del-proj-btn { display: inline-flex; }
+.del-proj-btn:hover { background: #fca5a5; }
+
+/* modal overlay */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(30,15,60,.35); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn .2s ease both;
+  display: none;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surf); border-radius: 18px;
+  border: 1px solid var(--bdr); box-shadow: 0 20px 60px rgba(80,40,140,.18);
+  padding: 24px 26px 22px; width: 420px; max-width: calc(100vw - 32px);
+  animation: up .25s ease both;
+}
+.modal-title {
+  font-family: 'Lora', serif; font-size: 1.05rem; font-weight: 600;
+  color: var(--t1); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.modal-title em { font-style: italic; color: var(--p1); }
+.mfield { margin-bottom: 12px; }
+.mfield label { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t4); display: block; margin-bottom: 4px; }
+.mfield input, .mfield select, .mfield textarea {
+  width: 100%; padding: 8px 11px; border-radius: 8px;
+  border: 1px solid var(--bdr2); background: var(--surf2);
+  color: var(--t1); font-family: inherit; font-size: 12.5px;
+  outline: none; transition: border-color .15s;
+  resize: vertical;
+}
+.mfield input:focus, .mfield select:focus, .mfield textarea:focus { border-color: var(--p2); background: var(--p5); }
+.mfield-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.mbtn {
+  padding: 8px 18px; border-radius: 9px; border: none;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.mbtn-cancel { background: var(--surf2); color: var(--t3); border: 1px solid var(--bdr2); }
+.mbtn-cancel:hover { color: var(--t2); }
+.mbtn-add { background: var(--p1); color: #fff; }
+.mbtn-add:hover { opacity: .85; }
+
+/* confirm delete */
+.confirm-overlay {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(30,15,60,.4); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  animation: fadeIn .15s ease both;
+}
+.confirm-overlay.show { display: flex; }
+.confirm-box {
+  background: var(--surf); border-radius: 16px;
+  border: 1px solid var(--bdr); box-shadow: 0 16px 50px rgba(80,40,140,.16);
+  padding: 22px 24px; width: 340px; max-width: calc(100vw - 32px);
+  animation: up .2s ease both; text-align: center;
+}
+.confirm-icon { font-size: 28px; margin-bottom: 8px; }
+.confirm-title { font-family: 'Lora', serif; font-size: 1rem; font-weight: 600; color: var(--t1); margin-bottom: 6px; }
+.confirm-sub { font-size: 11.5px; color: var(--t3); margin-bottom: 18px; line-height: 1.55; }
+.confirm-actions { display: flex; gap: 8px; justify-content: center; }
+.cbtn-cancel { padding: 7px 18px; border-radius: 8px; border: 1px solid var(--bdr2); background: var(--surf2); color: var(--t3); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.cbtn-cancel:hover { color: var(--t2); }
+.cbtn-del { padding: 7px 18px; border-radius: 8px; border: none; background: #ef4444; color: #fff; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+.cbtn-del:hover { opacity: .85; }
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.export-box {
+  margin-top: 20px; border: 1px solid var(--bdr2); border-radius: 12px;
+  overflow: hidden; display: none; animation: up .3s ease both;
+}
+.export-box.show { display: block; }
+.export-hd {
+  padding: 10px 14px; background: var(--surf2);
+  border-bottom: 1px solid var(--bdr);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.export-hd span { font-size: 11px; font-weight: 600; color: var(--t2); }
+.copy-btn {
+  padding: 5px 14px; border-radius: 99px; border: none;
+  background: var(--p1); color: #fff;
+  font-family: inherit; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s;
+}
+.copy-btn:hover { opacity: .82; }
+.export-code {
+  padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 10px;
+  color: var(--t2); line-height: 1.6; max-height: 200px; overflow: auto;
+  background: #faf9ff; white-space: pre;
+}
+
+.footer { margin-top: 40px; font-size: 9.5px; color: var(--t4); text-align: center; }
+
+/* animations */
+@keyframes up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+@keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(200%)} }
+@keyframes pulseD {
+  0%,100% { box-shadow: 0 0 0 3px var(--r4); }
+  50%     { box-shadow: 0 0 0 6px var(--r5); }
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--bdr2); border-radius: 99px; }
+
+@media(max-width:700px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; }
+  .main { padding: 18px 14px 60px; }
+  .ct-pbar { min-width: 90px; }
+}
+</style>
+</head>
+<body>
+<div class="blob blob-a"></div>
+<div class="blob blob-b"></div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-tag">KPI Dashboard</div>
+      <div class="brand-name">Work &amp; <em>Progress</em></div>
+    </div>
+
+    <div class="sdiv"></div>
+    <div class="stats-grid" id="stat-grid"></div>
+    <div class="sdiv"></div>
+
+    <div class="nav-hd">Projects</div>
+    <div id="nav"></div>
+
+    <div class="side-foot">
+      <button class="edit-btn" id="editBtn" onclick="toggleEdit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span id="editLbl">Edit Projects</span>
+      </button>
+      <div class="edit-hint" id="editHint">Click text to edit · drag bar for progress · copy export to save</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="tb-eyebrow">Key Projects Summary</div>
+        <div class="tb-title">My <em>Work</em> &amp; Progress</div>
+      </div>
+      <div class="tb-date" id="tb-date">—</div>
+    </div>
+
+    <div class="sec-hd">
+      <div class="sec-hd-lbl">All Projects</div>
+      <div class="sec-hd-line"></div>
+      <div class="sec-hd-ct" id="proj-ct">—</div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <!-- Add Project button (edit mode only) -->
+    <button class="add-proj-btn" onclick="openAddModal()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add New Project
+    </button>
+
+    <div class="export-box" id="exportBox">
+      <div class="export-hd">
+        <span>📋 Updated data.js — copy &amp; paste to save</span>
+        <button class="copy-btn" onclick="doCopy()">Copy</button>
+      </div>
+      <pre class="export-code" id="exportCode"></pre>
+    </div>
+
+    <div class="footer">Reads from <strong>data.js</strong> · <span id="foot-dt">—</span></div>
+  </main>
+
+</div>
+
+<script>
+let D = null, editing = false;
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof KPI_DATA === 'undefined') {
+    document.body.innerHTML = '<p style="padding:40px;color:#f43f5e;font-family:sans-serif">⚠️ data.js not found — place both files in the same folder.</p>';
+    return;
+  }
+  D = JSON.parse(JSON.stringify(KPI_DATA));
+  render();
+});
+
+function render() {
+  renderSide();
+  renderCards();
+  document.getElementById('tb-date').textContent = D.lastUpdated;
+  document.getElementById('foot-dt').textContent = D.lastUpdated;
+  document.getElementById('proj-ct').textContent = D.projects.length + ' projects';
+}
+
+/* ── sidebar ── */
+function renderSide() {
+  const s = D.stats;
+  document.getElementById('stat-grid').innerHTML = [
+    [s.totalProjects, 'Total'],
+    [s.completed,     'Done'],
+    [s.active,        'Active'],
+    [s.poc,           'POC'],
+  ].map(([n, l]) => `
+    <div class="stat-cell">
+      <div class="stat-cell-n">${n}</div>
+      <div class="stat-cell-l">${l}</div>
+    </div>`).join('');
+
+  document.getElementById('nav').innerHTML = D.projects.map(p => {
+    const cc = p.status === 'active' ? 'nc-a' : p.status === 'completed' ? 'nc-c' : 'nc-p';
+    const ct = p.status === 'active' ? 'Live' : p.status === 'completed' ? 'Done' : 'POC';
+    return `
+    <a class="nav-link" href="#card-${p.id}">
+      <div class="nav-dot ${p.color === 'purple' ? 'p' : 'r'}"></div>
+      <span class="nav-text">${p.title}</span>
+      <span class="nav-chip ${cc}">${ct}</span>
+    </a>`;
+  }).join('');
+}
+
+/* ── cards ── */
+function renderCards() {
+  document.getElementById('cards').innerHTML = D.projects.map((p, i) => buildCard(p, i)).join('');
+  requestAnimationFrame(() => {
+    D.projects.forEach(p => {
+      setTimeout(() => {
+        const f = document.getElementById('fill-' + p.id);
+        if (f) f.style.width = p.progress + '%';
+      }, 100);
+    });
+  });
+  wireInputs();
+}
+
+function buildCard(p, i) {
+  const cc = p.color === 'purple' ? 'cp' : 'cr';
+  const bc = p.status === 'active' ? 'ba' : p.status === 'completed' ? 'bc' : 'bp';
+
+  const tlHtml = p.timeline.map((t, ti) => {
+    const cls = t.current ? 'current' : t.done ? 'done' : 'pending';
+    const stopBadge = t.stopped
+      ? `<button class="tl-stop-btn" onclick="toggleStop(this, 'tli-${p.id}-${ti}')">Stopped</button>`
+      : '';
+    const stopReason = t.stopped
+      ? `<div class="tl-stop-reason">⚠ ${t.stoppedReason || 'This phase was stopped.'}</div>`
+      : '';
+    return `
+      <div class="tl-item ${cls}" id="tli-${p.id}-${ti}">
+        <div class="tl-dot"></div>
+        <div class="tl-period" contenteditable="false">${t.period}</div>
+        <div class="tl-title">
+          <span contenteditable="false" data-pid="${p.id}" data-ti="${ti}" data-f="title">${t.title}</span>
+          ${t.current ? '<span class="tl-now">Now</span>' : ''}
+          ${stopBadge}
+          <button class="tl-del" onclick="delTl(${p.id},${ti})">✕</button>
+        </div>
+        <div class="tl-desc" contenteditable="false" data-pid="${p.id}" data-ti="${ti}" data-f="desc">${t.description}</div>
+        ${stopReason}
+      </div>`;
+  }).join('');
+
+  const hlHtml = p.highlights.map((h, hi) => `
+    <div class="hl" id="hl-${p.id}-${hi}">
+      <div class="hl-dot"></div>
+      <span contenteditable="false" data-pid="${p.id}" data-hi="${hi}">${h}</span>
+      <button class="hl-del" onclick="delHl(${p.id},${hi})">✕</button>
+    </div>`).join('');
+
+  return `
+  <div class="pcard ${cc}" id="card-${p.id}" style="animation-delay:${i * .05}s">
+
+    <div class="ct" onclick="tog(${p.id}, event)">
+      <div class="ct-icon">${p.icon}</div>
+      <div class="ct-info">
+        <div class="ct-title" contenteditable="false" data-pid="${p.id}" data-f="title">${p.title}</div>
+        <div class="ct-sub"   contenteditable="false" data-pid="${p.id}" data-f="subtitle">${p.subtitle}</div>
+      </div>
+      <div class="ct-pbar" onclick="event.stopPropagation()">
+        <div class="ct-track"><div class="ct-fill" id="fill-${p.id}"></div></div>
+        <input type="range" min="0" max="100" class="ct-slider" id="sl-${p.id}" onclick="event.stopPropagation()"/>
+        <span class="ct-pct" id="pct-${p.id}">${p.progress}%</span>
+      </div>
+      <span class="badge ${bc}" id="badge-${p.id}">${p.statusLabel}</span>
+      <select class="ct-sel" id="sel-${p.id}" onclick="event.stopPropagation()">
+        <option value="active"    ${p.status === 'active'    ? 'selected' : ''}>Active</option>
+        <option value="completed" ${p.status === 'completed' ? 'selected' : ''}>Done</option>
+        <option value="poc"       ${p.status === 'poc'       ? 'selected' : ''}>POC</option>
+      </select>
+      <div class="chev" id="chev-${p.id}">▾</div>
+      <button class="del-proj-btn" onclick="askDelete(${p.id}, event)">✕ Delete</button>
+    </div>
+
+    <div class="cb" id="cb-${p.id}">
+      <div class="cb-inner">
+        <div>
+          <div class="blk-lbl">Overview</div>
+          <div class="ov" contenteditable="false" data-pid="${p.id}" data-f="overview">${p.overview}</div>
+        </div>
+        <div>
+          <div class="blk-lbl">Highlights</div>
+          <div class="hls" id="hls-${p.id}">${hlHtml}</div>
+          <button class="hl-add" onclick="addHl(${p.id})">+ Add</button>
+        </div>
+        <div>
+          <div class="blk-lbl">Timeline</div>
+          <div class="tl" id="tls-${p.id}">${tlHtml}</div>
+          <button class="tl-add" onclick="addTl(${p.id})">+ Add Entry</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function wireInputs() {
+  D.projects.forEach(p => {
+    const sl = document.getElementById('sl-' + p.id);
+    if (sl) {
+      sl.value = p.progress;
+      sl.addEventListener('input', e => {
+        p.progress = +e.target.value;
+        document.getElementById('pct-' + p.id).textContent = p.progress + '%';
+        const f = document.getElementById('fill-' + p.id);
+        if (f) f.style.width = p.progress + '%';
+        buildExport();
+      });
+    }
+    const sel = document.getElementById('sel-' + p.id);
+    if (sel) {
+      sel.addEventListener('change', e => {
+        p.status = e.target.value;
+        const m = { active: 'In Monitoring', completed: 'Phase 1 Done', poc: 'POC Complete' };
+        p.statusLabel = m[p.status] || p.status;
+        syncStats(); buildExport();
+      });
+    }
+  });
+}
+
+/* ── toggle ── */
+function tog(id, e) {
+  if (e && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) return;
+  if (e && e.target.closest('.cb')) return;
+  const cb = document.getElementById('cb-' + id);
+  const ch = document.getElementById('chev-' + id);
+  const o  = cb.classList.toggle('open');
+  ch.classList.toggle('open', o);
+}
+
+/* ── edit mode ── */
+function toggleEdit() {
+  editing = !editing;
+  document.body.classList.toggle('edit', editing);
+  document.getElementById('editBtn').classList.toggle('on', editing);
+  document.getElementById('editLbl').textContent = editing ? 'Done Editing' : 'Edit Projects';
+  document.getElementById('editHint').classList.toggle('show', editing);
+  document.getElementById('exportBox').classList.toggle('show', editing);
+
+  document.querySelectorAll('[contenteditable]').forEach(el => {
+    el.setAttribute('contenteditable', editing ? 'true' : 'false');
+    if (!editing) wb(el);
+  });
+  if (editing) buildExport();
+}
+
+function wb(el) {
+  if (!el.dataset.pid) return;
+  const p = D.projects.find(x => x.id === +el.dataset.pid);
+  if (!p) return;
+  const v = el.textContent.trim();
+  if (el.dataset.f === 'title'    && el.dataset.ti === undefined && el.dataset.hi === undefined) p.title = v;
+  if (el.dataset.f === 'subtitle') p.subtitle = v;
+  if (el.dataset.f === 'overview') p.overview = v;
+  if (el.dataset.ti !== undefined) {
+    const ti = +el.dataset.ti;
+    if (el.dataset.f === 'title') p.timeline[ti].title = v;
+    if (el.dataset.f === 'desc')  p.timeline[ti].description = v;
+  }
+  if (el.dataset.hi !== undefined) p.highlights[+el.dataset.hi] = v;
+}
+
+/* ── mutations ── */
+function syncStats() {
+  D.stats.active        = D.projects.filter(p => p.status === 'active').length;
+  D.stats.completed     = D.projects.filter(p => p.status === 'completed').length;
+  D.stats.poc           = D.projects.filter(p => p.status === 'poc').length;
+  D.stats.totalProjects = D.projects.length;
+  renderSide();
+}
+
+function addHl(pid) {
+  D.projects.find(x => x.id === pid).highlights.push('New highlight');
+  reHls(pid); buildExport();
+}
+function delHl(pid, hi) {
+  D.projects.find(x => x.id === pid).highlights.splice(hi, 1);
+  reHls(pid); buildExport();
+}
+function reHls(pid) {
+  const p = D.projects.find(x => x.id === pid);
+  document.getElementById('hls-' + pid).innerHTML = p.highlights.map((h, hi) => `
+    <div class="hl" id="hl-${pid}-${hi}">
+      <div class="hl-dot"></div>
+      <span contenteditable="${editing ? 'true' : 'false'}" data-pid="${pid}" data-hi="${hi}">${h}</span>
+      <button class="hl-del" onclick="delHl(${pid},${hi})">✕</button>
+    </div>`).join('');
+}
+
+function addTl(pid) {
+  D.projects.find(x => x.id === pid).timeline.push({ period: 'New Period', title: 'New Milestone', description: 'Add description here.', done: false });
+  reTls(pid); buildExport();
+}
+function delTl(pid, ti) {
+  D.projects.find(x => x.id === pid).timeline.splice(ti, 1);
+  reTls(pid); buildExport();
+}
+function reTls(pid) {
+  const p = D.projects.find(x => x.id === pid);
+  document.getElementById('tls-' + pid).innerHTML = p.timeline.map((t, ti) => {
+    const cls = t.current ? 'current' : t.done ? 'done' : 'pending';
+    return `
+      <div class="tl-item ${cls}">
+        <div class="tl-dot"></div>
+        <div class="tl-period" contenteditable="${editing ? 'true' : 'false'}">${t.period}</div>
+        <div class="tl-title">
+          <span contenteditable="${editing ? 'true' : 'false'}" data-pid="${pid}" data-ti="${ti}" data-f="title">${t.title}</span>
+          ${t.current ? '<span class="tl-now">Now</span>' : ''}
+          <button class="tl-del" onclick="delTl(${pid},${ti})">✕</button>
+        </div>
+        <div class="tl-desc" contenteditable="${editing ? 'true' : 'false'}" data-pid="${pid}" data-ti="${ti}" data-f="desc">${t.description}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ── add project ── */
+let _delId = null;
+
+function openAddModal() {
+  document.getElementById('addModal').classList.add('show');
+  document.getElementById('m-title').focus();
+}
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('show');
+  ['m-title','m-sub','m-icon','m-overview','m-progress'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+function confirmAddProject() {
+  const title    = document.getElementById('m-title').value.trim();
+  const subtitle = document.getElementById('m-sub').value.trim();
+  const icon     = document.getElementById('m-icon').value.trim() || '📁';
+  const color    = document.getElementById('m-color').value;
+  const status   = document.getElementById('m-status').value;
+  const progress = Math.min(100, Math.max(0, parseInt(document.getElementById('m-progress').value) || 0));
+  const overview = document.getElementById('m-overview').value.trim() || 'Project overview.';
+
+  if (!title) {
+    document.getElementById('m-title').focus();
+    document.getElementById('m-title').style.borderColor = '#f43f5e';
+    setTimeout(() => document.getElementById('m-title').style.borderColor = '', 1500);
+    return;
+  }
+
+  const statusLabels = { active: 'In Progress', completed: 'Completed', poc: 'POC Complete' };
+  const newId = Date.now();
+  D.projects.push({
+    id: newId, title, subtitle: subtitle || 'New Project',
+    icon, color, status, statusLabel: statusLabels[status],
+    progress, overview,
+    highlights: ['Add highlight here'],
+    timeline: [{ period: 'Start', title: 'Kickoff', description: 'Project started.', done: false, current: true }]
+  });
+
+  syncStats();
+  renderCards();
+  closeAddModal();
+  buildExport();
+
+  // scroll to new card and open it
+  setTimeout(() => {
+    const card = document.getElementById('card-' + newId);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      tog(newId, null);
+    }
+  }, 200);
+}
+
+/* ── delete project ── */
+function askDelete(pid, e) {
+  e.stopPropagation();
+  _delId = pid;
+  const p = D.projects.find(x => x.id === pid);
+  document.getElementById('confirm-sub').textContent =
+    `"${p ? p.title : 'This project'}" will be permanently removed from the dashboard.`;
+  document.getElementById('confirmDel').classList.add('show');
+}
+function closeConfirm() {
+  document.getElementById('confirmDel').classList.remove('show');
+  _delId = null;
+}
+function confirmDelete() {
+  if (_delId === null) return;
+  D.projects = D.projects.filter(p => p.id !== _delId);
+  closeConfirm();
+  syncStats();
+  renderCards();
+  buildExport();
+}
+
+// close modals on overlay click
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddModal();
+});
+document.getElementById('confirmDel').addEventListener('click', function(e) {
+  if (e.target === this) closeConfirm();
+});
+
+/* ── stopped highlight toggle ── */
+function toggleStop(btn, itemId) {
+  const item = document.getElementById(itemId);
+  if (!item) return;
+  const on = item.classList.toggle('stopped-hl');
+  btn.classList.toggle('active', on);
+}
+
+/* ── export ── */
+function buildExport() {
+  document.querySelectorAll('[contenteditable="true"]').forEach(wb);
+  document.getElementById('exportCode').textContent = 'const KPI_DATA = ' + JSON.stringify(D, null, 2) + ';';
+}
+function doCopy() {
+  buildExport();
+  navigator.clipboard.writeText(document.getElementById('exportCode').textContent).then(() => {
+    const b = document.querySelector('.copy-btn');
+    b.textContent = '✓ Copied!';
+    setTimeout(() => b.textContent = 'Copy', 2000);
+  });
+}
+</script>
+<!-- Add Project Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-title">Add <em>New Project</em></div>
+    <div class="mfield-row">
+      <div class="mfield">
+        <label>Project Title</label>
+        <input type="text" id="m-title" placeholder="e.g. CraneIQ CMS"/>
+      </div>
+      <div class="mfield">
+        <label>Subtitle</label>
+        <input type="text" id="m-sub" placeholder="e.g. Local Edge CMS"/>
+      </div>
+    </div>
+    <div class="mfield-row">
+      <div class="mfield">
+        <label>Icon (emoji)</label>
+        <input type="text" id="m-icon" placeholder="⚙️" maxlength="4"/>
+      </div>
+      <div class="mfield">
+        <label>Colour</label>
+        <select id="m-color">
+          <option value="purple">Purple</option>
+          <option value="rose">Rose</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfield-row">
+      <div class="mfield">
+        <label>Status</label>
+        <select id="m-status">
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+          <option value="poc">POC</option>
+        </select>
+      </div>
+      <div class="mfield">
+        <label>Progress %</label>
+        <input type="number" id="m-progress" placeholder="0" min="0" max="100"/>
+      </div>
+    </div>
+    <div class="mfield">
+      <label>Overview</label>
+      <textarea id="m-overview" rows="2" placeholder="Brief description of the project..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="mbtn mbtn-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="mbtn mbtn-add" onclick="confirmAddProject()">Add Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete -->
+<div class="confirm-overlay" id="confirmDel">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑</div>
+    <div class="confirm-title">Delete Project?</div>
+    <div class="confirm-sub" id="confirm-sub">This will remove the project from the dashboard.</div>
+    <div class="confirm-actions">
+      <button class="cbtn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="cbtn-del" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
